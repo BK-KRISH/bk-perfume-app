@@ -1,0 +1,41 @@
+---
+- name: Deploy Frontend App to EC2
+  hosts: frontend
+  become: yes
+
+  tasks:
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    - name: Start Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Create app directory
+      file:
+        path: /home/ubuntu/vite-project
+        state: directory
+
+    - name: Copy frontend project
+      copy:
+        src: ../
+        dest: /home/ubuntu/vite-project
+
+    - name: Build Docker image
+      command:
+        cmd: docker build -t perfume-app .
+        chdir: /home/ubuntu/vite-project
+
+    - name: Remove old container
+      command: docker rm -f perfume-container
+      ignore_errors: yes
+
+    - name: Run Docker container
+      command:
+        cmd: docker run -d -p 80:80 --name perfume-container perfume-app
