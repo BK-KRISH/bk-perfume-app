@@ -11,7 +11,7 @@ const Navbar = () => {
       </div>
 
       <div className="nav-logo">
-    BARANI
+    BK
       </div>
 
       <div className="nav-group right">
